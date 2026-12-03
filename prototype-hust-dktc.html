@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prototype Tương tác — Cổng Đăng ký Tín chỉ HUST</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --border: #d8dce3;
+      --border-strong: #b8c0cc;
+      --text: #1f2430;
+      --muted: #5c6475;
+      --primary: #4338ca;
+      --primary-hover: #3730a3;
+      --primary-soft: #eef2ff;
+      --success: #15803d;
+      --success-bg: #ecfdf3;
+      --error: #b42318;
+      --error-bg: #fef2f2;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --info: #1d4ed8;
+      --info-bg: #eff6ff;
+      --lab-bg: #f5f3ff;
+      --lab-border: #8b5cf6;
+      --radius: 8px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .hidden { display: none !important; }
+
+    /* Demo Bar */
+    .demo-bar {
+      background: #18181b;
+      color: #f4f4f5;
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .demo-bar .demo-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .demo-bar label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+    .demo-btn {
+      background: #27272a;
+      color: #fff;
+      border: 1px solid #3f3f46;
+      border-radius: 5px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .demo-btn:hover { background: #3f3f46; }
+
+    /* App Header */
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 700; font-size: 15px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .badge-ok { background: var(--success-bg); color: var(--success); }
+    .badge-err { background: var(--error-bg); color: var(--error); }
+    .badge-warn { background: var(--warning-bg); color: var(--warning); }
+    .badge-muted { background: #eef0f4; color: var(--muted); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 13px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: #f3f4f6; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-danger { background: #fff; color: var(--error); border-color: #f3c2be; }
+    .btn-danger:hover:not(:disabled) { background: var(--error-bg); }
+    .btn-sm { padding: 4px 8px; font-size: 12px; }
+    .btn-link {
+      background: none;
+      border: none;
+      color: var(--primary);
+      padding: 0;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* Inputs */
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-weight: 600; font-size: 12.5px; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+    }
+    .input:focus { outline: 2px solid #c7d2fe; border-color: var(--primary); }
+    .eye-btn {
+      position: absolute;
+      right: 8px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    /* Auth / Queue Center Layout */
+    .center-wrap {
+      min-height: calc(100vh - 95px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      margin: 14px 0;
+    }
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+    .alert {
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+      border: 1px solid transparent;
+    }
+    .alert-err { background: var(--error-bg); color: var(--error); border-color: #f5c2c0; }
+    .alert-ok { background: var(--success-bg); color: var(--success); border-color: #bbf7d0; }
+    .alert-info { background: var(--primary-soft); color: var(--primary); border-color: #c7d2fe; }
+
+    /* Workspace 2 Columns */
+    .workspace {
+      display: grid;
+      grid-template-columns: 45% 55%;
+      gap: 14px;
+      padding: 14px 18px;
+      max-width: 1680px;
+      margin: 0 auto;
+    }
+    @media (max-width: 1100px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tab-btn {
+      padding: 6px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .tab-btn.highlight { background: var(--primary-soft); color: var(--primary); border-color: #c7d2fe; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chip:hover { background: var(--primary-soft); border-color: #c7d2fe; color: var(--primary); }
+
+    /* Tables */
+    .table-scroll { max-height: 290px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid #eef0f4; text-align: left; vertical-align: middle; }
+    th {
+      background: #f8fafc;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+    }
+    tr.pinned-row { background: #fffbeb; }
+    .actions-cell { display: flex; gap: 4px; flex-wrap: wrap; }
+
+    /* Calendar Grid */
+    .tkb-grid {
+      display: grid;
+      grid-template-columns: 72px repeat(6, 1fr);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      font-size: 11.5px;
+    }
+    .tkb-head {
+      background: #f8fafc;
+      font-weight: 700;
+      padding: 7px 4px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid #eef0f4;
+    }
+    .tkb-time {
+      background: #fafafa;
+      padding: 8px 4px;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+      border-bottom: 1px solid #eef0f4;
+      border-right: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tkb-cell {
+      min-height: 68px;
+      padding: 4px;
+      border-bottom: 1px solid #eef0f4;
+      border-right: 1px solid #eef0f4;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .tkb-lunch {
+      grid-column: 1 / -1;
+      background: #f1f5f9;
+      color: var(--muted);
+      text-align: center;
+      font-weight: 700;
+      padding: 4px;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tkb-card {
+      padding: 5px 6px;
+      border-radius: 5px;
+      border: 1px solid #c7d2fe;
+      background: var(--primary-soft);
+      font-size: 11px;
+      line-height: 1.3;
+    }
+    .tkb-card.lab { background: var(--lab-bg); border-color: var(--lab-border); }
+    .tkb-card.conflict { background: var(--error-bg); border-color: var(--error); color: var(--error); }
+    .tkb-card .line1 { font-weight: 700; }
+
+    /* Log Box */
+    .log-box {
+      border: 1px solid #c7d2fe;
+      background: #f8f9ff;
+      border-radius: 6px;
+      padding: 10px 12px;
+      max-height: 145px;
+      overflow-y: auto;
+    }
+    .log-title { font-weight: 700; font-size: 12px; color: var(--primary); margin-bottom: 6px; }
+    .log-item { font-size: 12.5px; padding: 2px 0; font-weight: 500; }
+    .log-success { color: var(--success); }
+    .log-error { color: var(--error); }
+    .log-warning { color: var(--warning); }
+    .log-info { color: var(--info); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal {
+      background: var(--surface);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+    .modal-lg { max-width: 1040px; }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .modal-body { padding: 16px 18px; overflow-y: auto; }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: #fafafa;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Thanh điều khiển Demo cho phép test mọi kịch bản -->
+  <div class="demo-bar">
+    <div><strong>PROTOTYPE TƯƠNG TÁC — CỔNG ĐKTC HUST</strong> (Lưu trạng thái tự động trên trình duyệt)</div>
+    <div class="demo-controls">
+      <label><input type="checkbox" id="simQueue" /> Mô phỏng Giờ cao điểm (SCR-02)</label>
+      <label><input type="checkbox" id="simOutSlot" /> Mô phỏng Ngoài kíp / Hết giờ (BR-REG-005)</label>
+      <button class="demo-btn" id="btnResetDemo">↻ Reset dữ liệu mẫu</button>
+    </div>
+  </div>
+
+  <!-- SCR-01: Màn hình Đăng nhập -->
+  <section id="scr01" class="hidden">
+    <header class="app-header">
+      <div class="brand">🔒 CỔNG ĐĂNG KÝ TÍN CHỈ — HUST <span class="badge">HTTPS</span></div>
+      <button class="btn" id="btnOpenScheduleHeader">📅 Lịch đăng ký</button>
+    </header>
+    <div class="center-wrap">
+      <div class="card">
+        <h2 style="margin:0 0 14px; font-size:18px; text-align:center;">ĐĂNG NHẬP HỆ THỐNG</h2>
+        <button class="btn btn-primary" style="width:100%; padding:10px;" id="btnSsoLogin">
+          [E] Đăng nhập bằng Email HUST (SSO — Khuyên dùng)
+        </button>
+        <div class="divider">Hoặc dùng tài khoản sinh viên</div>
+
+        <div class="field">
+          <label for="loginMssv">Mã số sinh viên (MSSV) *</label>
+          <input class="input" id="loginMssv" placeholder="Nhập MSSV (VD: 20225123)" value="20225123" />
+        </div>
+        <div class="field">
+          <label for="loginPass">Mật khẩu *</label>
+          <div class="input-wrap">
+            <input class="input" id="loginPass" type="password" placeholder="Mật khẩu mẫu: 123456" value="123456" />
+            <button type="button" class="eye-btn" data-toggle-pass="loginPass" title="Hiện/Ẩn mật khẩu">👁</button>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; font-size:12.5px;">
+          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="rememberMe" /> Ghi nhớ đăng nhập
+          </label>
+          <button type="button" class="btn-link" id="btnOpenForgot">Quên mật khẩu?</button>
+        </div>
+
+        <div id="loginAlert" class="alert alert-err hidden"></div>
+
+        <button class="btn btn-primary" style="width:100%; padding:10px;" id="btnStdLogin">ĐĂNG NHẬP</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCR-02: Phòng chờ ảo -->
+  <section id="scr02" class="hidden">
+    <header class="app-header">
+      <div class="brand">🔒 CỔNG ĐĂNG KÝ TÍN CHỈ SINH VIÊN — HUST</div>
+      <span class="badge">MSSV: <span id="qMssv">20225123</span></span>
+    </header>
+    <div class="center-wrap">
+      <div class="card" style="max-width:520px; text-align:center;">
+        <h2 style="margin:0 0 8px; font-size:18px;">PHÒNG CHỜ ẢO (GIỜ CAO ĐIỂM)</h2>
+        <p style="color:var(--muted); margin:0 0 18px;">Hệ thống đang điều tiết lưu lượng truy cập. Vui lòng giữ nguyên tab, trang sẽ tự chuyển tiếp khi đến lượt.</p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;">
+          <div style="border:1px solid var(--border); border-radius:8px; padding:14px; background:#f8fafc;">
+            <div style="font-size:12px; color:var(--muted);">Vị trí hiện tại</div>
+            <div id="queuePos" style="font-size:26px; font-weight:800; color:var(--primary);">#18</div>
+          </div>
+          <div style="border:1px solid var(--border); border-radius:8px; padding:14px; background:#f8fafc;">
+            <div style="font-size:12px; color:var(--muted);">Thời gian dự kiến</div>
+            <div id="queueEta" style="font-size:22px; font-weight:700;">~ 03s</div>
+          </div>
+        </div>
+        <div class="alert alert-info" style="text-align:left; margin-bottom:0;">
+          <strong>(i) Trạng thái kết nối:</strong> Đang đồng bộ tự động. Nếu mất mạng &lt; 2 phút hoặc bấm F5, vị trí xếp hàng của bạn vẫn được bảo toàn.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCR-03: Không gian Đăng ký Hợp nhất -->
+  <section id="scr03" class="hidden">
+    <header class="app-header">
+      <div class="brand">
+        HUST ĐKTC
+        <span class="badge badge-muted">SV: Nguyễn Văn A (<span id="hdrMssv">20225123</span>)</span>
+        <span class="badge badge-muted">K67-CT Chuẩn</span>
+        <span class="badge">Kíp: Đợt 1 (16h00 22/07 – 14h00 25/07)</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <strong>TC: <span id="hdrCredits">0</span>/24</strong>
+        <button class="btn btn-sm" id="btnLogout">Thoát</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Cột trái -->
+      <div class="panel">
+        <div class="tabs">
+          <button class="tab-btn active" id="tabSearch">Tìm kiếm lớp mở</button>
+          <button class="tab-btn highlight" id="tabAllClasses">📋 Toàn bộ lớp mở</button>
+          <button class="tab-btn" id="tabQuickInput">Nhập nhanh</button>
+          <button class="tab-btn" id="tabAlarm">🔔 Alarm (<span id="alarmCount">0</span>)</button>
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label for="nextTermSelect">Học phần đã đăng ký kỳ tới (chọn để tìm nhanh):</label>
+          <select class="input" id="nextTermSelect">
+            <option value="">-- Chọn học phần đã đăng ký kỳ tới --</option>
+            <option value="IT3080">IT3080 — Mạng máy tính (3 TC)</option>
+            <option value="MI1111">MI1111 — Giải tích I (4 TC)</option>
+            <option value="PH1110">PH1110 — Vật lý đại cương I (3 TC)</option>
+            <option value="IT3170">IT3170 — Thuật toán ứng dụng (2 TC)</option>
+          </select>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <input class="input" id="searchInput" placeholder="Nhập mã HP, tên môn, mã lớp..." />
+          <button class="btn btn-primary" id="btnSearch">Tìm</button>
+        </div>
+
+        <div class="chips" id="recentChipsWrap"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted);">
+          <span><strong>Kết quả tìm kiếm</strong> (Sĩ số cập nhật &lt;= 5s)</span>
+          <span>📌 Đã ghim: <strong id="pinCounter">0/3</strong></span>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã lớp</th>
+                <th>Môn / Loại</th>
+                <th>Lịch / Phòng</th>
+                <th>Sĩ số</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="searchResultBody"></tbody>
+          </table>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+          <strong style="font-size:13px;">GIỎ DỰ KIẾN &amp; LỚP ĐÃ ĐĂNG KÝ (<span id="cartCredits">0</span>/24 TC)</strong>
+        </div>
+
+        <div class="table-scroll" style="max-height:200px;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:28px;">✓</th>
+                <th>Mã lớp</th>
+                <th>Tên học phần</th>
+                <th>TC / Kèm</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="cartBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Cột phải -->
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong style="font-size:14px;">THỜI KHÓA BIỂU DỰ KIẾN &amp; ĐÃ ĐĂNG KÝ</strong>
+          <button class="btn btn-sm" id="btnExportPng">↓ Tải ảnh TKB .PNG</button>
+        </div>
+
+        <div class="tkb-grid" id="tkbGrid"></div>
+
+        <div class="log-box">
+          <div class="log-title">NHẬT KÝ THÔNG BÁO &amp; LỊCH SỬ THAO TÁC</div>
+          <div id="logList"></div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:auto;">
+          <button class="btn btn-danger" id="btnCancelSelected" disabled>Hủy các lớp đã chọn</button>
+          <button class="btn btn-primary" id="btnConfirmReg" disabled>★ XÁC NHẬN ĐĂNG KÝ (1 BƯỚC)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal SCR-01B: Quên mật khẩu -->
+  <div id="modal01B" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-head">
+        <span>KHÔI PHỤC MẬT KHẨU TÀI KHOẢN SINH VIÊN</span>
+        <button class="btn btn-sm" data-close-modal="modal01B">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 12px; color:var(--muted); font-size:12.5px;">Nhập MSSV để nhận mã xác nhận qua Email HUST chính chủ (hiệu lực 15 phút):</p>
+        <div class="field">
+          <label>Mã số sinh viên (MSSV) *</label>
+          <input class="input" id="fpMssv" placeholder="Nhập MSSV (VD: 20225123)" />
+        </div>
+        <div class="field">
+          <label>Mã xác nhận (Email HUST) *</label>
+          <input class="input" id="fpOtp" placeholder="Nhập mã xác nhận (mẫu sau khi gửi: 482910)" />
+        </div>
+        <div class="field">
+          <label>Mật khẩu mới *</label>
+          <div class="input-wrap">
+            <input class="input" id="fpNewPass" type="password" placeholder="Nhập mật khẩu mới" />
+            <button type="button" class="eye-btn" data-toggle-pass="fpNewPass">👁</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Xác nhận mật khẩu mới *</label>
+          <div class="input-wrap">
+            <input class="input" id="fpConfirmPass" type="password" placeholder="Nhập lại mật khẩu mới" />
+            <button type="button" class="eye-btn" data-toggle-pass="fpConfirmPass">👁</button>
+          </div>
+        </div>
+        <div id="fpAlert" class="alert hidden"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" data-close-modal="modal01B">Quay lại</button>
+        <button class="btn" id="btnSendOtp">Gửi yêu cầu</button>
+        <button class="btn btn-primary" id="btnConfirmResetPass">Xác nhận đổi mật khẩu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal SCR-01C: Lịch đăng ký -->
+  <div id="modal01C" class="modal-backdrop hidden">
+    <div class="modal modal-lg" style="max-width:780px;">
+      <div class="modal-head">
+        <span>BẢNG THÔNG BÁO THỜI GIAN MỞ ĐĂNG KÝ HỌC PHẦN — HUST</span>
+        <button class="btn btn-sm" data-close-modal="modal01C">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-weight:700; margin:0 0 6px;">a) Đợt đăng ký chính thức (SV đã ĐKHP ở tuần 3–4 kỳ trước)</p>
+        <table style="border:1px solid var(--border); margin-bottom:14px;">
+          <thead><tr><th>Đối tượng</th><th>Đợt 1</th><th>Đợt 2</th></tr></thead>
+          <tbody>
+            <tr><td><strong>K68 trở về trước</strong> (SIE, Elitech, IPE, CT Chuẩn), Kỹ sư chuyên sâu</td><td>16h00 22/07/2026<br>– 14h00 25/07/2026</td><td>16h00 28/07/2026<br>– 14h00 31/07/2026</td></tr>
+            <tr><td><strong>K69, K70</strong> (SIE, Elitech, IPE, CT Chuẩn)</td><td>16h00 25/07/2026<br>– 14h00 28/07/2026</td><td>16h00 31/07/2026<br>– 14h00 03/08/2026</td></tr>
+          </tbody>
+        </table>
+        <p style="font-weight:700; margin:0 0 6px;">b) Đợt đăng ký điều chỉnh (Toàn bộ sinh viên)</p>
+        <table style="border:1px solid var(--border); margin-bottom:12px;">
+          <thead><tr><th>Đối tượng</th><th>Đợt 1</th><th>Đợt 2</th></tr></thead>
+          <tbody>
+            <tr><td><strong>K68 trở về trước</strong> (SIE, Elitech, IPE, CT Chuẩn), Kỹ sư chuyên sâu</td><td>16h00 03/08/2026<br>– 14h00 06/08/2026</td><td>16h00 09/08/2026<br>– 14h00 12/08/2026</td></tr>
+            <tr><td><strong>K69, K70</strong> (SIE, Elitech, IPE, CT Chuẩn)</td><td>16h00 06/08/2026<br>– 14h00 09/08/2026</td><td>16h00 12/08/2026<br>– 14h00 15/08/2026</td></tr>
+          </tbody>
+        </table>
+        <div class="alert alert-info" style="margin:0;">
+          <strong>(i) Quy tắc chuyển phiên:</strong> Mở cổng lúc <strong>16h00</strong>, đóng lúc <strong>14h00</strong> sau 3 ngày (khoảng đệm <strong>2 giờ</strong> 14h00–16h00).
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" data-close-modal="modal01C">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal SCR-03B: Alarm -->
+  <div id="modal03B" class="modal-backdrop hidden">
+    <div class="modal modal-lg" style="max-width:820px;">
+      <div class="modal-head">
+        <span>🔔 DANH SÁCH ALARM — THEO DÕI LỚP ĐÃ ĐẦY (<span id="modalAlarmCount">0</span> lớp)</span>
+        <button class="btn btn-sm" data-close-modal="modal03B">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-info">
+          <strong>📖 HƯỚNG DẪN SỬ DỤNG ALARM:</strong><br>
+          1. Bấm <strong>[🔔 Alarm]</strong> ở các lớp đang ở trạng thái <strong>[Đầy]</strong>.<br>
+          2. Khi có sinh viên khác hủy lớp tạo chỗ trống, hệ thống tự gửi Email về <strong>a.nv225123@sis.hust.edu.vn</strong>.<br>
+          3. <strong>Lưu ý:</strong> Alarm <strong>CHỈ</strong> gửi Email thông báo, <strong>KHÔNG</strong> tự động giữ chỗ hay đăng ký hộ.
+        </div>
+        <table>
+          <thead><tr><th>Mã lớp</th><th>Học phần / Loại</th><th>Lịch học / Phòng</th><th>Sĩ số</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <tbody id="alarmTableBody"></tbody>
+        </table>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" data-close-modal="modal03B">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal SCR-03C: Toàn bộ lớp mở -->
+  <div id="modal03C" class="modal-backdrop hidden">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <span>📋 TOÀN BỘ DANH SÁCH LỚP ĐANG MỞ (Sĩ số cập nhật &lt;= 5s)</span>
+        <button class="btn btn-sm" data-close-modal="modal03C">← Quay lại Tìm kiếm</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+          <input class="input" id="allSearchInput" style="flex:1; min-width:220px;" placeholder="Tìm nhanh mã lớp, mã HP, tên môn..." />
+          <button class="btn btn-primary" id="btnAllSearch">Tìm</button>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; align-items:center;">
+          <select class="input" id="fltDept" style="width:auto;">
+            <option value="">Đơn vị: Tất cả</option>
+            <option value="CNTT">CNTT</option>
+            <option value="Toán">Toán</option>
+            <option value="VVLKT">VVLKT</option>
+          </select>
+          <select class="input" id="fltType" style="width:auto;">
+            <option value="">Loại lớp: Tất cả</option>
+            <option value="LT">LT</option>
+            <option value="BT">BT</option>
+            <option value="TN">TN</option>
+          </select>
+          <select class="input" id="fltStatus" style="width:auto;">
+            <option value="">Trạng thái: Tất cả</option>
+            <option value="ĐK chính thức">ĐK chính thức</option>
+            <option value="Đang xếp TKB">Đang xếp TKB</option>
+          </select>
+          <label style="display:inline-flex; align-items:center; gap:5px; font-weight:600;">
+            <input type="checkbox" id="fltAvailable" /> Chỉ hiện lớp còn chỗ
+          </label>
+        </div>
+        <div class="table-scroll" style="max-height:380px;">
+          <table>
+            <thead>
+              <tr><th>Mã lớp</th><th>Mã HP</th><th>Tên học phần</th><th>Loại</th><th>Lịch học / Phòng</th><th>Sĩ số</th><th>Đơn vị</th><th>Kèm</th><th>Trạng thái</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody id="allClassesBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" data-close-modal="modal03C">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal SCR-04A: Nhập nhanh -->
+  <div id="modal04A" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-head">
+        <span>NHẬP NHANH DANH SÁCH MÃ LỚP</span>
+        <button class="btn btn-sm" data-close-modal="modal04A">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 8px;">Dán các mã lớp (cách nhau bởi dấu phẩy hoặc xuống dòng; khuyến nghị tối đa 15 mã/lần):</p>
+        <textarea class="input" id="quickTextarea" rows="5" placeholder="Ví dụ: 145201, 145405&#10;145608"></textarea>
+        <div class="alert alert-info" style="margin:10px 0 0;">
+          (i) Hệ thống tự động bỏ khoảng trắng thừa, bỏ mã trùng lặp, kiểm tra lớp kèm (BR-REG-002), tín chỉ (BR-REG-001) và trùng lịch (BR-REG-003).
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" data-close-modal="modal04A">Đóng</button>
+        <button class="btn btn-primary" id="btnQuickSubmit">Thêm vào Giỏ (<span id="quickCount">0</span>)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal SCR-04B: Xác nhận Hủy nhiều lớp -->
+  <div id="modal04B" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-head">
+        <span>XÁC NHẬN HỦY LỚP HỌC PHẦN ĐÃ ĐĂNG KÝ</span>
+        <button class="btn btn-sm" data-close-modal="modal04B">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 8px;">Bạn đang chọn hủy các lớp học phần sau:</p>
+        <ul id="cancelListPreview" style="margin:0 0 12px; padding-left:20px;"></ul>
+        <div class="alert alert-err" style="margin:0;">
+          <strong>(!) Cảnh báo:</strong> Lớp hủy xong sẽ nhả sĩ số trống ngay lập tức và có thể bị sinh viên khác đăng ký mất.
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" data-close-modal="modal04B">Giữ lại</button>
+        <button class="btn btn-danger" id="btnConfirmCancel">Đồng ý hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "hust_dktc_proto_v1";
+
+    const INITIAL_CLASSES = [
+      { id: "145201", course: "IT3080", name: "Mạng máy tính", type: "LT", tc: 3, pairedWith: "145202", day: 2, slot: "Sáng", time: "06:45-09:10", room: "D9-301", enrolled: 45, max: 60, dept: "CNTT", status: "ĐK chính thức" },
+      { id: "145202", course: "IT3080", name: "Mạng máy tính", type: "BT", tc: 0, pairedWith: "145201", day: 4, slot: "Sáng", time: "06:45-09:10", room: "D9-301", enrolled: 45, max: 60, dept: "CNTT", status: "ĐK chính thức" },
+      { id: "145310", course: "MI1111", name: "Giải tích I", type: "LT", tc: 4, pairedWith: null, day: 3, slot: "Sáng", time: "09:20-11:45", room: "D3-201", enrolled: 60, max: 60, dept: "Toán", status: "ĐK chính thức" },
+      { id: "145315", course: "MI1111", name: "Giải tích I", type: "LT", tc: 4, pairedWith: null, day: 4, slot: "Sáng", time: "09:20-11:45", room: "D3-201", enrolled: 59, max: 60, dept: "Toán", status: "ĐK chính thức" },
+      { id: "145320", course: "MI1111", name: "Giải tích I", type: "LT", tc: 4, pairedWith: null, day: 3, slot: "Sáng", time: "09:20-11:45", room: "D3-202", enrolled: 38, max: 60, dept: "Toán", status: "ĐK chính thức" },
+      { id: "145405", course: "PH1110", name: "Vật lý đại cương I", type: "TN", tc: 3, pairedWith: null, day: 5, slot: "Chiều", time: "12:30-15:00", room: "C10-22", enrolled: 22, max: 30, dept: "VVLKT", status: "ĐK chính thức" },
+      { id: "145608", course: "IT3170", name: "Thuật toán ứng dụng", type: "LT", tc: 2, pairedWith: null, day: 6, slot: "Sáng", time: "09:20-11:45", room: "B1-302", enrolled: 35, max: 50, dept: "CNTT", status: "ĐK chính thức" },
+      { id: "103269", course: "PH1120", name: "Vật lý đại cương II", type: "LT", tc: 3, pairedWith: null, day: 3, slot: "Sáng", time: "06:45-09:10", room: "D9-101", enrolled: 0, max: 224, dept: "VVLKT", status: "Đang xếp TKB" }
+    ];
+
+    function defaultState() {
+      return {
+        screen: "scr01",
+        mssv: "20225123",
+        password: "123456",
+        failAttempts: [],
+        lockUntil: 0,
+        otpSent: "",
+        otpExpire: 0,
+        classes: JSON.parse(JSON.stringify(INITIAL_CLASSES)),
+        pinned: ["145201"],
+        alarms: ["145310", "145315"],
+        recentSearches: ["IT3080", "MI1111"],
+        cart: [
+          { id: "145405", state: "Đã đăng ký", selected: false }
+        ],
+        logs: [
+          { time: "16:01:55", type: "info", text: "Đã khởi tạo dữ liệu mẫu. Đã ghim lớp 145201." }
+        ],
+        simQueue: false,
+        simOutSlot: false
+      };
+    }
+
+    let state = loadState();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return Object.assign(defaultState(), JSON.parse(raw));
+      } catch { return defaultState(); }
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function nowTime() {
+      const d = new Date();
+      return d.toTimeString().slice(0, 8);
+    }
+    function addLog(type, text) {
+      state.logs.unshift({ time: nowTime(), type, text });
+      if (state.logs.length > 30) state.logs.pop();
+    }
+    function getClass(id) {
+      return state.classes.find(c => c.id === id);
+    }
+    function removeVietnameseTones(str) {
+      return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+    }
+    function totalCredits() {
+      return state.cart.reduce((sum, item) => {
+        const c = getClass(item.id);
+        return sum + (c ? c.tc : 0);
+      }, 0);
+    }
+    function hasConflict(cls) {
+      return state.cart.some(item => {
+        if (item.id === cls.id) return false;
+        const other = getClass(item.id);
+        return other && other.day === cls.day && other.slot === cls.slot && other.time === cls.time;
+      });
+    }
+
+    function showScreen(scr) {
+      state.screen = scr;
+      saveState();
+      ["scr01", "scr02", "scr03"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== scr);
+      });
+      if (scr === "scr02") startQueueTimer();
+      if (scr === "scr03") renderWorkspace();
+    }
+
+    let queueTimer = null;
+    function startQueueTimer() {
+      clearInterval(queueTimer);
+      let pos = 18;
+      document.getElementById("qMssv").textContent = state.mssv;
+      document.getElementById("queuePos").textContent = "#" + pos;
+      document.getElementById("queueEta").textContent = "~ 03s";
+      queueTimer = setInterval(() => {
+        pos -= 6;
+        if (pos <= 0) {
+          clearInterval(queueTimer);
+          showScreen("scr03");
+        } else {
+          document.getElementById("queuePos").textContent = "#" + pos;
+          document.getElementById("queueEta").textContent = "~ 0" + Math.ceil(pos / 6) + "s";
+        }
+      }, 900);
+    }
+
+    // Auth logic
+    function proceedAfterAuth() {
+      if (state.simOutSlot) {
+        const box = document.getElementById("loginAlert");
+        box.innerHTML = '(!) ERR-AUTH-003: Hiện tại không phải thời gian đăng ký của bạn, vui lòng kiểm tra lại thời gian đăng ký. <button type="button" class="btn-link" onclick="openModal(\'modal01C\')">Xem Lịch đăng ký →</button>';
+        box.classList.remove("hidden");
+        return;
+      }
+      document.getElementById("loginAlert").classList.add("hidden");
+      showScreen(state.simQueue ? "scr02" : "scr03");
+    }
+
+    document.getElementById("btnSsoLogin").onclick = () => proceedAfterAuth();
+    document.getElementById("btnStdLogin").onclick = () => {
+      const box = document.getElementById("loginAlert");
+      const now = Date.now();
+      if (state.lockUntil > now) {
+        const sec = Math.ceil((state.lockUntil - now) / 1000);
+        box.textContent = `(!) ERR-AUTH-002: Tài khoản tạm khóa do nhập sai nhiều lần. Vui lòng thử lại sau ${sec} giây.`;
+        box.classList.remove("hidden");
+        return;
+      }
+      const m = document.getElementById("loginMssv").value.trim();
+      const p = document.getElementById("loginPass").value;
+      if (m !== state.mssv || p !== state.password) {
+        state.failAttempts = state.failAttempts.filter(t => now - t < 60000);
+        state.failAttempts.push(now);
+        if (state.failAttempts.length >= 5) {
+          state.lockUntil = now + 5 * 60 * 1000;
+          document.getElementById("loginPass").value = "";
+          box.textContent = "(!) ERR-AUTH-002: Tài khoản tạm khóa 5 phút do nhập sai nhiều lần, vui lòng thử lại sau hoặc đăng nhập bằng Email HUST.";
+        } else {
+          box.textContent = `(!) ERR-AUTH-001: MSSV hoặc mật khẩu không chính xác (${state.failAttempts.length}/5).`;
+        }
+        saveState();
+        box.classList.remove("hidden");
+        return;
+      }
+      state.failAttempts = [];
+      saveState();
+      proceedAfterAuth();
+    };
+
+    document.getElementById("btnLogout").onclick = () => showScreen("scr01");
+
+    // Password eye toggle
+    document.querySelectorAll("[data-toggle-pass]").forEach(btn => {
+      btn.onclick = () => {
+        const inp = document.getElementById(btn.getAttribute("data-toggle-pass"));
+        inp.type = inp.type === "password" ? "text" : "password";
+      };
+    });
+
+    // Modals
+    window.openModal = function(id) {
+      document.getElementById(id).classList.remove("hidden");
+      if (id === "modal03B") renderAlarmModal();
+      if (id === "modal03C") renderAllClassesModal();
+      if (id === "modal04A") updateQuickCount();
+    };
+    document.querySelectorAll("[data-close-modal]").forEach(btn => {
+      btn.onclick = () => document.getElementById(btn.getAttribute("data-close-modal")).classList.add("hidden");
+    });
+    document.getElementById("btnOpenScheduleHeader").onclick = () => openModal("modal01C");
+    document.getElementById("btnOpenForgot").onclick = () => {
+      document.getElementById("fpAlert").classList.add("hidden");
+      openModal("modal01B");
+    };
+
+    // SCR-01B Forgot Password
+    document.getElementById("btnSendOtp").onclick = () => {
+      const m = document.getElementById("fpMssv").value.trim();
+      const box = document.getElementById("fpAlert");
+      if (m !== state.mssv) {
+        box.className = "alert alert-err";
+        box.textContent = "(!) Không tìm thấy thông tin sinh viên tương ứng.";
+        return;
+      }
+      state.otpSent = "482910";
+      state.otpExpire = Date.now() + 15 * 60 * 1000;
+      saveState();
+      box.className = "alert alert-ok";
+      box.textContent = "(✓) Đã gửi mã xác nhận (mẫu: 482910, hiệu lực 15 phút) về Email sinh viên của bạn.";
+    };
+    document.getElementById("btnConfirmResetPass").onclick = () => {
+      const m = document.getElementById("fpMssv").value.trim();
+      const otp = document.getElementById("fpOtp").value.trim();
+      const p1 = document.getElementById("fpNewPass").value;
+      const p2 = document.getElementById("fpConfirmPass").value;
+      const box = document.getElementById("fpAlert");
+      if (m !== state.mssv) {
+        box.className = "alert alert-err";
+        box.textContent = "(!) Không tìm thấy thông tin sinh viên tương ứng.";
+        return;
+      }
+      if (!state.otpSent || otp !== state.otpSent || Date.now() > state.otpExpire) {
+        box.className = "alert alert-err";
+        box.textContent = "(!) Mã xác nhận không hợp lệ hoặc đã hết hiệu lực, vui lòng yêu cầu cấp lại.";
+        return;
+      }
+      if (!p1 || p1 !== p2) {
+        box.className = "alert alert-err";
+        box.textContent = "(!) Mật khẩu xác nhận không khớp, vui lòng kiểm tra lại.";
+        return;
+      }
+      state.password = p1;
+      state.otpSent = "";
+      saveState();
+      box.className = "alert alert-ok";
+      box.textContent = "(✓) Đổi mật khẩu thành công! Bạn có thể quay lại để đăng nhập bằng mật khẩu mới.";
+    };
+
+    // Class actions
+    function addClassToCart(id) {
+      const cls = getClass(id);
+      if (!cls) return;
+      if (cls.status !== "ĐK chính thức") {
+        addLog("warning", `Lớp ${cls.id} đang ở trạng thái "${cls.status}", chưa thể thêm.`);
+        renderWorkspace(); return;
+      }
+      if (cls.enrolled >= cls.max) {
+        addLog("error", `ERR-REG-001: Lớp ${cls.id} đã hết sĩ số tối đa.`);
+        renderWorkspace(); return;
+      }
+      if (state.cart.some(i => i.id === cls.id)) {
+        addLog("info", `Lớp ${cls.id} đã có trong Giỏ dự kiến.`);
+        renderWorkspace(); return;
+      }
+      const toAdd = [cls];
+      if (cls.pairedWith) {
+        const pair = getClass(cls.pairedWith);
+        if (pair && !state.cart.some(i => i.id === pair.id)) toAdd.push(pair);
+      }
+      const addedTc = toAdd.reduce((s, c) => s + c.tc, 0);
+      if (totalCredits() + addedTc > 24) {
+        addLog("error", `ERR-REG-002: Vượt quá giới hạn 24 tín chỉ tối đa khi thêm lớp ${cls.id}.`);
+        renderWorkspace(); return;
+      }
+      toAdd.forEach(c => {
+        const conflict = hasConflict(c);
+        state.cart.push({ id: c.id, state: conflict ? "Cảnh báo xung đột" : "Chờ gửi", selected: false });
+        if (conflict) {
+          addLog("error", `ERR-REG-003: Trùng lịch với lớp ${c.id} vào Thứ ${c.day} (${c.time}). Vui lòng bỏ bớt lớp.`);
+        } else {
+          addLog("info", `Đã thêm lớp ${c.id} (${c.course} [${c.type}]) vào Giỏ dự kiến.`);
+        }
+      });
+      saveState();
+      renderWorkspace();
+    }
+
+    function togglePin(id) {
+      const cls = getClass(id);
+      if (!cls) return;
+      const idx = state.pinned.indexOf(id);
+      if (idx >= 0) {
+        state.pinned.splice(idx, 1);
+        addLog("info", `Đã bỏ ghim lớp ${id}.`);
+      } else {
+        if (state.pinned.length >= 3) {
+          addLog("warning", "Đã đạt giới hạn ghim tối đa 3/3 lớp.");
+          renderWorkspace(); return;
+        }
+        state.pinned.push(id);
+        addLog("info", `Đã ghim lớp ${id}${cls.enrolled >= cls.max ? " (lớp đầy)" : ""}.`);
+      }
+      saveState();
+      renderWorkspace();
+    }
+
+    function toggleAlarm(id) {
+      const idx = state.alarms.indexOf(id);
+      if (idx >= 0) {
+        state.alarms.splice(idx, 1);
+        addLog("info", `Đã tắt Alarm lớp ${id}.`);
+      } else {
+        state.alarms.push(id);
+        addLog("info", `Đã bật Alarm lớp ${id}. Hệ thống sẽ gửi Email HUST khi có chỗ trống.`);
+      }
+      saveState();
+      renderWorkspace();
+    }
+
+    // Search & Filters
+    function runSearch(saveHistory = true) {
+      const qRaw = document.getElementById("searchInput").value.trim();
+      document.getElementById("searchInput").value = qRaw;
+      if (saveHistory && qRaw) {
+        state.recentSearches = [qRaw, ...state.recentSearches.filter(x => x !== qRaw)].slice(0, 10);
+        saveState();
+      }
+      renderWorkspace();
+    }
+    document.getElementById("btnSearch").onclick = () => runSearch(true);
+    document.getElementById("searchInput").addEventListener("keydown", e => { if (e.key === "Enter") runSearch(true); });
+    document.getElementById("nextTermSelect").onchange = e => {
+      if (!e.target.value) return;
+      document.getElementById("searchInput").value = e.target.value;
+      runSearch(true);
+    };
+
+    // Workspace render
+    function renderActionButtons(c) {
+      const isFull = c.enrolled >= c.max;
+      const isPinned = state.pinned.includes(c.id);
+      const isAlarm = state.alarms.includes(c.id);
+      let html = "";
+      if (c.status !== "ĐK chính thức") {
+        html += `<span class="badge badge-muted">${c.status}</span>`;
+      } else if (isFull) {
+        html += `<span class="badge badge-err">Đầy</span>`;
+        html += isAlarm
+          ? `<button class="btn btn-sm" onclick="toggleAlarm('${c.id}')">Tắt 🔔</button>`
+          : `<button class="btn btn-sm" onclick="toggleAlarm('${c.id}')">🔔 Alarm</button>`;
+      } else {
+        html += `<button class="btn btn-sm btn-primary" onclick="addClassToCart('${c.id}')">+ Thêm</button>`;
+      }
+      html += isPinned
+        ? `<button class="btn btn-sm" onclick="togglePin('${c.id}')">Bỏ 📌</button>`
+        : `<button class="btn btn-sm" onclick="togglePin('${c.id}')">📌 Ghim</button>`;
+      return html;
+    }
+
+    function renderWorkspace() {
+      document.getElementById("hdrMssv").textContent = state.mssv;
+      const tc = totalCredits();
+      document.getElementById("hdrCredits").textContent = tc;
+      document.getElementById("cartCredits").textContent = tc;
+      document.getElementById("alarmCount").textContent = state.alarms.length;
+      document.getElementById("pinCounter").textContent = `${state.pinned.length}/3`;
+
+      // Recent chips
+      const chipsWrap = document.getElementById("recentChipsWrap");
+      if (state.recentSearches.length) {
+        chipsWrap.innerHTML = `<span style="font-size:12px;color:var(--muted);">Gần đây:</span>` +
+          state.recentSearches.map(k => `<button class="chip" onclick="pickChip('${k}')">${k}</button>`).join("");
+      } else { chipsWrap.innerHTML = ""; }
+
+      // Search results (pinned always on top)
+      const q = removeVietnameseTones(document.getElementById("searchInput").value.trim());
+      const pinnedItems = state.pinned.map(id => getClass(id)).filter(Boolean);
+      const matched = state.classes.filter(c => {
+        if (state.pinned.includes(c.id)) return false;
+        if (!q) return true;
+        return removeVietnameseTones(`${c.id} ${c.course} ${c.name}`).includes(q);
+      });
+      const rows = [...pinnedItems, ...matched];
+      const tbody = document.getElementById("searchResultBody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:16px;">Không tìm thấy lớp học phần phù hợp trong kỳ này.</td></tr>`;
+      } else {
+        tbody.innerHTML = rows.map(c => {
+          const isPin = state.pinned.includes(c.id);
+          return `<tr class="${isPin ? "pinned-row" : ""}">
+            <td><strong>${isPin ? "📌 " : ""}${c.id}</strong></td>
+            <td><strong>${c.course}</strong> [${c.type}]<br><span style="color:var(--muted);font-size:11.5px;">${c.name}</span></td>
+            <td>T${c.day} (${c.time})<br><span style="color:var(--muted);font-size:11.5px;">${c.room}</span></td>
+            <td><strong>${c.enrolled}/${c.max}</strong></td>
+            <td><div class="actions-cell">${renderActionButtons(c)}</div></td>
+          </tr>`;
+        }).join("");
+      }
+
+      // Cart table
+      const cartBody = document.getElementById("cartBody");
+      if (!state.cart.length) {
+        cartBody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:14px;">Giỏ dự kiến đang trống.</td></tr>`;
+      } else {
+        cartBody.innerHTML = state.cart.map(item => {
+          const c = getClass(item.id);
+          const badgeCls = item.state === "Đã đăng ký" ? "badge-ok" : item.state === "Cảnh báo xung đột" ? "badge-err" : "badge";
+          return `<tr>
+            <td><input type="checkbox" ${item.selected ? "checked" : ""} onchange="toggleCartSelect('${item.id}')" /></td>
+            <td><strong>${c.id}</strong></td>
+            <td>${c.name} [${c.type}]</td>
+            <td>${c.tc} | ${c.pairedWith || "-"}</td>
+            <td><span class="badge ${badgeCls}">${item.state}</span></td>
+          </tr>`;
+        }).join("");
+      }
+
+      // TKB Grid
+      renderTkbGrid();
+
+      // Logs
+      document.getElementById("logList").innerHTML = state.logs.map(l =>
+        `<div class="log-item log-${l.type}">[${l.time}] ${l.text}</div>`
+      ).join("");
+
+      // Buttons state
+      const anySelected = state.cart.some(i => i.selected);
+      const pending = state.cart.filter(i => i.state === "Chờ gửi");
+      const anyConflict = state.cart.some(i => i.state === "Cảnh báo xung đột");
+      document.getElementById("btnCancelSelected").disabled = !anySelected;
+      document.getElementById("btnConfirmReg").disabled = pending.length === 0 || anyConflict;
+    }
+
+    window.pickChip = k => {
+      document.getElementById("searchInput").value = k;
+      runSearch(false);
+    };
+    window.toggleCartSelect = id => {
+      const item = state.cart.find(i => i.id === id);
+      if (item) { item.selected = !item.selected; saveState(); renderWorkspace(); }
+    };
+
+    function renderTkbGrid() {
+      const grid = document.getElementById("tkbGrid");
+      const days = [2, 3, 4, 5, 6, 7];
+      const morningSlots = ["06:45-09:10", "09:20-11:45"];
+      const afternoonSlots = ["12:30-15:00", "15:05-17:30"];
+      let html = `<div class="tkb-head">Giờ / Thứ</div>` + days.map(d => `<div class="tkb-head">Thứ ${d}</div>`).join("");
+      function buildSlotRows(slots) {
+        slots.forEach(tm => {
+          html += `<div class="tkb-time">${tm.replace("-", "<br>-")}</div>`;
+          days.forEach(d => {
+            const items = state.cart.filter(i => {
+              const c = getClass(i.id);
+              return c && c.day === d && c.time === tm;
+            });
+            html += `<div class="tkb-cell">` + items.map(i => {
+              const c = getClass(i.id);
+              const isLab = c.type === "TN";
+              const cls = i.state === "Cảnh báo xung đột" ? "conflict" : isLab ? "lab" : "";
+              return `<div class="tkb-card ${cls}">
+                <div class="line1">${c.time} • ${c.room}</div>
+                <div>${c.id} (${c.course} [${c.type}]${isLab ? " // Lớp thí nghiệm" : ""})</div>
+              </div>`;
+            }).join("") + `</div>`;
+          });
+        });
+      }
+      buildSlotRows(morningSlots);
+      html += `<div class="tkb-lunch">═══ NGHỈ TRƯA ═══</div>`;
+      buildSlotRows(afternoonSlots);
+      grid.innerHTML = html;
+    }
+
+    // Confirm Registration (1-step Partial Success)
+    document.getElementById("btnConfirmReg").onclick = () => {
+      if (state.simOutSlot) {
+        addLog("error", "ERR-REG-005: Hiện không nằm trong khung giờ đăng ký dành cho Khóa/CTĐT của bạn.");
+        renderWorkspace(); return;
+      }
+      const pending = state.cart.filter(i => i.state === "Chờ gửi");
+      const okIds = [];
+      pending.forEach(item => {
+        const c = getClass(item.id);
+        if (c.enrolled >= c.max) {
+          addLog("error", `ERR-REG-004: Lớp ${c.id} vừa đủ sĩ số, vui lòng chọn lớp khác cùng học phần.`);
+        } else {
+          c.enrolled += 1;
+          item.state = "Đã đăng ký";
+          okIds.push(c.id);
+          // Auto disable alarms for same course
+          state.alarms = state.alarms.filter(aid => {
+            const ac = getClass(aid);
+            return ac && ac.course !== c.course;
+          });
+        }
+      });
+      if (okIds.length) {
+        addLog("success", `Đăng ký thành công ${okIds.length} lớp: ${okIds.join(", ")}.`);
+      }
+      saveState();
+      renderWorkspace();
+    };
+
+    // Cancel Selected
+    document.getElementById("btnCancelSelected").onclick = () => {
+      const selected = state.cart.filter(i => i.selected);
+      const registeredSel = selected.filter(i => i.state === "Đã đăng ký");
+      const draftSel = selected.filter(i => i.state !== "Đã đăng ký");
+
+      if (!registeredSel.length) {
+        // Delete drafts immediately
+        const idsToRemove = new Set(draftSel.map(i => i.id));
+        draftSel.forEach(i => {
+          const c = getClass(i.id);
+          if (c && c.pairedWith) idsToRemove.add(c.pairedWith);
+        });
+        state.cart = state.cart.filter(i => !idsToRemove.has(i.id));
+        // Re-evaluate conflicts
+        state.cart.forEach(i => {
+          const c = getClass(i.id);
+          if (i.state !== "Đã đăng ký") i.state = hasConflict(c) ? "Cảnh báo xung đột" : "Chờ gửi";
+        });
+        addLog("info", `Đã xóa ${idsToRemove.size} lớp khỏi Giỏ dự kiến.`);
+        saveState();
+        renderWorkspace();
+        return;
+      }
+
+      if (state.simOutSlot) {
+        addLog("error", "ERR-REG-005: Hiện không nằm trong khung giờ cho phép hủy lớp của Khóa/CTĐT của bạn.");
+        renderWorkspace(); return;
+      }
+
+      const cancelIds = new Set(selected.map(i => i.id));
+      selected.forEach(i => {
+        const c = getClass(i.id);
+        if (c && c.pairedWith && state.cart.some(x => x.id === c.pairedWith)) cancelIds.add(c.pairedWith);
+      });
+      document.getElementById("cancelListPreview").innerHTML = [...cancelIds].map(id => {
+        const c = getClass(id);
+        return `<li><strong>${c.id}</strong> — ${c.name} [${c.type}] (${c.tc} TC)</li>`;
+      }).join("");
+      openModal("modal04B");
+    };
+
+    document.getElementById("btnConfirmCancel").onclick = () => {
+      const selected = state.cart.filter(i => i.selected);
+      const cancelIds = new Set(selected.map(i => i.id));
+      selected.forEach(i => {
+        const c = getClass(i.id);
+        if (c && c.pairedWith) cancelIds.add(c.pairedWith);
+      });
+      cancelIds.forEach(id => {
+        const item = state.cart.find(i => i.id === id);
+        const c = getClass(id);
+        if (item && item.state === "Đã đăng ký" && c && c.enrolled > 0) c.enrolled -= 1;
+      });
+      state.cart = state.cart.filter(i => !cancelIds.has(i.id));
+      addLog("success", `Đã hủy thành công ${cancelIds.size} lớp: ${[...cancelIds].join(", ")}.`);
+      document.getElementById("modal04B").classList.add("hidden");
+      saveState();
+      renderWorkspace();
+    };
+
+    // Export TKB PNG
+    document.getElementById("btnExportPng").onclick = () => {
+      if (!state.cart.length) {
+        addLog("warning", "Chưa có lớp học phần nào để tải xuống ảnh TKB.");
+        renderWorkspace(); return;
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = 960; canvas.height = 520;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#1f2430"; ctx.font = "bold 18px sans-serif";
+      ctx.fillText(`THỜI KHÓA BIỂU HUST — MSSV: ${state.mssv}`, 24, 34);
+      let y = 70;
+      ctx.font = "14px sans-serif";
+      state.cart.forEach(item => {
+        const c = getClass(item.id);
+        ctx.strokeStyle = c.type === "TN" ? "#8b5cf6" : "#4338ca";
+        ctx.fillStyle = c.type === "TN" ? "#f5f3ff" : "#eef2ff";
+        ctx.fillRect(24, y, 912, 42);
+        ctx.strokeRect(24, y, 912, 42);
+        ctx.fillStyle = "#1f2430";
+        ctx.fillText(`Thứ ${c.day} | ${c.time} | ${c.room} — ${c.id} (${c.course} [${c.type}] - ${c.name}) [${item.state}]`, 38, y + 26);
+        y += 52;
+      });
+      const a = document.createElement("a");
+      a.download = `TKB_HUST_20252_${state.mssv}.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+      addLog("success", `Đã tải xuống tệp TKB_HUST_20252_${state.mssv}.png thành công.`);
+      saveState();
+      renderWorkspace();
+    };
+
+    // Modals render
+    document.getElementById("tabAlarm").onclick = () => openModal("modal03B");
+    document.getElementById("tabAllClasses").onclick = () => openModal("modal03C");
+    document.getElementById("tabQuickInput").onclick = () => openModal("modal04A");
+
+    function renderAlarmModal() {
+      document.getElementById("modalAlarmCount").textContent = state.alarms.length;
+      const tbody = document.getElementById("alarmTableBody");
+      if (!state.alarms.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:16px;">Chưa có lớp nào đang bật Alarm.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.alarms.map(id => {
+        const c = getClass(id);
+        const hasSeat = c.enrolled < c.max;
+        return `<tr>
+          <td><strong>${c.id}</strong></td>
+          <td>${c.course} [${c.type}]<br><span style="color:var(--muted);font-size:11.5px;">${c.name}</span></td>
+          <td>T${c.day} (${c.time})<br>${c.room}</td>
+          <td><strong>${c.enrolled}/${c.max}</strong></td>
+          <td>${hasSeat ? '<span class="badge badge-ok">(✓) Có chỗ trống!</span>' : '<span class="badge badge-muted">(•) Đang chờ</span>'}</td>
+          <td><div class="actions-cell">
+            ${hasSeat ? `<button class="btn btn-sm btn-primary" onclick="addClassToCart('${c.id}'); document.getElementById('modal03B').classList.add('hidden');">+ Thêm</button>` : '<span class="badge badge-err">Đầy</span>'}
+            <button class="btn btn-sm" onclick="toggleAlarm('${c.id}'); renderAlarmModal();">Tắt 🔔</button>
+          </div></td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderAllClassesModal() {
+      const q = removeVietnameseTones(document.getElementById("allSearchInput").value.trim());
+      const dept = document.getElementById("fltDept").value;
+      const type = document.getElementById("fltType").value;
+      const st = document.getElementById("fltStatus").value;
+      const avail = document.getElementById("fltAvailable").checked;
+      const list = state.classes.filter(c => {
+        if (dept && c.dept !== dept) return false;
+        if (type && c.type !== type) return false;
+        if (st && c.status !== st) return false;
+        if (avail && c.enrolled >= c.max) return false;
+        if (q && !removeVietnameseTones(`${c.id} ${c.course} ${c.name}`).includes(q)) return false;
+        return true;
+      });
+      document.getElementById("allClassesBody").innerHTML = list.map(c => `<tr>
+        <td><strong>${c.id}</strong></td>
+        <td>${c.course}</td>
+        <td>${c.name}</td>
+        <td>${c.type}</td>
+        <td>T${c.day} (${c.time}) ${c.room}</td>
+        <td><strong>${c.enrolled}/${c.max}</strong></td>
+        <td>${c.dept}</td>
+        <td>${c.pairedWith || "—"}</td>
+        <td>${c.status}</td>
+        <td><div class="actions-cell">${renderActionButtons(c)}</div></td>
+      </tr>`).join("");
+    }
+    ["btnAllSearch", "fltDept", "fltType", "fltStatus", "fltAvailable"].forEach(id => {
+      document.getElementById(id).addEventListener(id === "btnAllSearch" ? "click" : "change", renderAllClassesModal);
+    });
+
+    // Quick Input
+    function parseQuickCodes() {
+      const raw = document.getElementById("quickTextarea").value;
+      const parts = raw.split(/[\s,]+/).map(s => s.trim()).filter(Boolean);
+      return [...new Set(parts)];
+    }
+    function updateQuickCount() {
+      document.getElementById("quickCount").textContent = parseQuickCodes().length;
+    }
+    document.getElementById("quickTextarea").addEventListener("input", updateQuickCount);
+    document.getElementById("btnQuickSubmit").onclick = () => {
+      const codes = parseQuickCodes();
+      codes.forEach(code => {
+        if (!getClass(code)) {
+          addLog("error", `Mã lớp ${code} không tồn tại hoặc không mở trong kỳ.`);
+        } else {
+          addClassToCart(code);
+        }
+      });
+      document.getElementById("modal04A").classList.add("hidden");
+      renderWorkspace();
+    };
+
+    // Demo bar controls
+    const simQ = document.getElementById("simQueue");
+    const simO = document.getElementById("simOutSlot");
+    simQ.checked = state.simQueue;
+    simO.checked = state.simOutSlot;
+    simQ.onchange = () => { state.simQueue = simQ.checked; saveState(); };
+    simO.onchange = () => { state.simOutSlot = simO.checked; saveState(); };
+    document.getElementById("btnResetDemo").onclick = () => {
+      state = defaultState();
+      simQ.checked = false; simO.checked = false;
+      saveState();
+      showScreen("scr01");
+    };
+
+    // Boot
+    showScreen(state.screen || "scr01");
+  </script>
+</body>
+</html>
