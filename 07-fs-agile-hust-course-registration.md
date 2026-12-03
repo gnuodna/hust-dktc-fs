@@ -35,16 +35,8 @@ Cổng Đăng ký Tín chỉ (ĐKTC) hiện tại (`dk-sis.hust.edu.vn`) bộc l
   - **Tính năng nhường chỗ lớp học** (không hỗ trợ sinh viên hủy lớp để chỉ định nhường trực tiếp suất/vị trí đó cho một sinh viên cụ thể khác; chỗ trống khi hủy được hoàn trả công khai về quỹ sĩ số chung).
   - **Tính năng xin vào lớp đã đầy** (không hỗ trợ gửi đơn/yêu cầu đăng ký vượt sĩ số khi lớp đã `[Đầy]`; sinh viên chỉ có thể bật `Alarm` theo dõi khi có chỗ trống).
 
-### 1.3. Đối tượng tham gia (Actors)
 
-
-| Tác nhân                         | Vai trò trong hệ thống                                                                                                                                                          |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Sinh viên HUST**                | Tác nhân chính: đăng nhập, tra cứu lớp mở, theo dõi sĩ số/Alarm, xếp TKB, gửi đăng ký, hủy lớp và tải ảnh TKB.                                               |
-| **Hệ thống ĐKTC mới**          | Kiểm tra kíp giờ, điều phối Phòng chờ ảo, cập nhật sĩ số (`<= 5s`), kiểm tra tín chỉ/lớp kèm/trùng lịch, xử lý đăng ký 1 bước và ghi Nhật ký 4 màu. |
-| **Email HUST (SSO & Thông báo)** | Tác nhân phụ: xác thực đăng nhập SSO, gửi mã xác nhận đặt lại mật khẩu (`SCR-01B`) và gửi Email cảnh báo `Alarm` khi lớp đầy có chỗ trống.              |
-
-### 1.4. Quy trình nghiệp vụ tổng quan (BPMN)
+### 1.3. Quy trình nghiệp vụ tổng quan (BPMN)
 
 #### Quy trình Hiện tại (AS-IS)
 
