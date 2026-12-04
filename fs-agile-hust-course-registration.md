@@ -1,4 +1,4 @@
-# Tài liệu Đặc tả Chức năng Agile (Agile Functional Specification — FS)
+# Tài liệu Đặc tả Chức năng
 
 ## Dự án: Cải tiến Hệ thống Đăng ký Tín chỉ Sinh viên — Đại học Bách khoa Hà Nội (HUST)
 
